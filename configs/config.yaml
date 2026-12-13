@@ -1,0 +1,52 @@
+data:
+  hospital_a_dir: data/raw/training_setA
+  hospital_b_dir: data/raw/training_setB
+  split_ids_path: data/processed/split_ids.json
+  output_dir: results
+  subsampling_fraction: 1.0
+  split_seed: 2026
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  exclude_septic_at_admission: true
+
+preprocessing:
+  max_delta_hours: 72.0
+
+training:
+  seeds: [7, 8, 9]
+  positive_class_weight: true
+  batch_size: 64
+  gru_hidden_size: 64
+  gru_epochs: 8
+  gru_learning_rate: 0.001
+  gru_weight_decay: 0.00001
+  gru_dropout: 0.1
+  lightgbm:
+    n_estimators: 250
+    learning_rate: 0.05
+    num_leaves: 31
+    max_depth: -1
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+    deterministic: true
+    force_col_wise: true
+    n_jobs: -1
+  logistic_regression:
+    C: 1.0
+    max_iter: 500
+
+alarm:
+  thresholds: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+  persistence_hours: [1, 2, 3]
+  ece_bins: 10
+  temperature_scaling: true
+
+interpretability:
+  shap_max_rows: 1500
+  case_study_variables: [HR, MAP, Lactate]
+  shap_lead_bins_hours: [0, 3, 6, 9, 12, 18, 24, 36]
+
+cross_hospital:
+  validation_fraction: 0.15
